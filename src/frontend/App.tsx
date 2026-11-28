@@ -1,18 +1,28 @@
 import { useEffect } from "react";
 import { Routes, Route, useLocation } from "react-router-dom";
-import HomePage from "./pages/HomePage";
 import Dashboard from "./pages/Dashboard";
 import ProtectedRoute from "./components/ProtectedRoute";
 import NotFound from "./pages/NotFound";
-import Projects from "./pages/Projects";
 import Resume from "./pages/Resume";
-import Contact from "./pages/Contact";
-import Experience from "./pages/Experience";
-import About from "./pages/About";
 import SignIn from "./pages/SignIn";
 import Intake from "./pages/Intake";
 import Navbar from "./components/Navbar";
 import Footer from "./components/Footer";
+
+// The public pages are served by the Framer site (see vercel.json). When the app links to one of them,
+// do a full page load so Vercel hands the request to Framer instead of rendering inside this app.
+function ToFramer() {
+  useEffect(() => {
+    if (!import.meta.env.DEV) window.location.replace(window.location.pathname + window.location.search + window.location.hash);
+  }, []);
+  if (!import.meta.env.DEV) return null;
+  return (
+    <div style={{ padding: 48, textAlign: "center" }}>
+      This page is served by the Framer site in production:{" "}
+      <a href={"https://jroybaldev.framer.website" + window.location.pathname}>open it on Framer</a>
+    </div>
+  );
+}
 
 export default function App() {
   const location = useLocation();
@@ -44,12 +54,13 @@ export default function App() {
       {!isDashboard && <Navbar />}
       <main className="">
         <Routes>
-          <Route path="/" element={<HomePage />} />
-          <Route path="/projects" element={<Projects />} />
+          {/* The public site lives in Framer; these paths hand off to it */}
+          <Route path="/" element={<ToFramer />} />
+          <Route path="/projects" element={<ToFramer />} />
+          <Route path="/experience" element={<ToFramer />} />
+          <Route path="/about" element={<ToFramer />} />
+          <Route path="/contact" element={<ToFramer />} />
           <Route path="/resume" element={<Resume />} />
-          <Route path="/experience" element={<Experience />} />
-          <Route path="/about" element={<About />} />
-          <Route path="/contact" element={<Contact />} />
           <Route path="/intake" element={<Intake />} />
           <Route path="/signin" element={<SignIn />} />
           <Route

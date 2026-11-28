@@ -48,7 +48,7 @@ app.get("/assets/*", (c) => {
 });
 
 app.get("/*", (c) => {
-  const file = bunFile("./dist/index.html");
+  const file = bunFile("./dist/app.html");
   if (!file) return c.notFound();
   return c.body(file as any);
 });
