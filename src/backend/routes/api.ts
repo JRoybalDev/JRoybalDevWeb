@@ -8,6 +8,7 @@ import { users, projects, experience, contactInquiries, clientIntakes } from "..
 import { jwtVerify } from "jose";
 import { Resend } from "resend";
 import { getEnv } from "../env.ts";
+import { isHumanRequest, requireHuman } from "./botid.ts";
 
 const app = new Hono();
 
@@ -116,7 +117,13 @@ app.get("/profile", async (c) => {
   });
 });
 
-app.post("/contact", async (c) => {
+// Invisible bot check, run on page load to decide whether forms are usable
+app.get("/human-check", async (c) => {
+  c.header("Cache-Control", "no-store");
+  return c.json({ human: await isHumanRequest() });
+});
+
+app.post("/contact", requireHuman, async (c) => {
   // Anti-spam: simple rate limiting by IP (1 submission per minute)
   const ip = c.req.header("x-forwarded-for") || "local";
   const lastAttempt = contactRateLimit.get(ip);
@@ -304,7 +311,7 @@ app.delete("/admin/projects/:id", adminOnly, async (c) => {
 });
 
 // ── Public intake submission ──────────────────────────────────────────────
-app.post("/intake", async (c) => {
+app.post("/intake", requireHuman, async (c) => {
   try {
     const body = await c.req.json();
     const name = String(body?.name ?? "").trim();

@@ -1,4 +1,5 @@
 import React, { useState, useCallback, useRef, useEffect } from 'react';
+import { useHumanCheck } from '../hooks/useHumanCheck';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   FiUser, FiZap, FiUsers, FiSliders, FiSettings, FiNavigation,
@@ -239,6 +240,7 @@ export default function Intake() {
   const [storyCounter, setStoryCounter] = useState(1);
   const [toast, setToast] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const human = useHumanCheck();
   const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const apiBase = import.meta.env.DEV ? 'http://localhost:3000' : '';
@@ -311,6 +313,7 @@ export default function Intake() {
 
   /* ── Submit ── */
   async function submitForm() {
+    if (human !== 'human') return;
     const payload = collectData();
     setSubmitting(true);
     try {
@@ -908,6 +911,13 @@ export default function Intake() {
           </div>
         </div>
 
+        {human === 'bot' && (
+          <div className="message danger text-xs mb-6">
+            We couldn&apos;t verify that you&apos;re human, so this form is disabled. Please refresh the page or try another browser.
+          </div>
+        )}
+
+        <fieldset className="contents" disabled={human !== 'human'}>
         {/* Step pills */}
         <div className="flex flex-wrap gap-1.5 mb-6">
           {STEP_TITLES.map((title, i) => (
@@ -967,9 +977,10 @@ export default function Intake() {
             }}
             className="px-6 py-2 rounded-full bg-[--accent] text-[--bg] text-sm font-semibold border-none hover:bg-[--accent-strong] disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-300 shadow-[0_8px_24px_rgba(35,25,18,0.18)] hover:shadow-[0_10px_28px_rgba(35,25,18,0.22)] cursor-pointer"
           >
-            {submitting ? 'Submitting…' : step === TOTAL - 1 ? 'Submit ✓' : 'Continue →'}
+            {human === 'checking' ? 'Verifying…' : submitting ? 'Submitting…' : step === TOTAL - 1 ? 'Submit ✓' : 'Continue →'}
           </button>
         </div>
+        </fieldset>
       </motion.div>
 
       {/* Toast */}

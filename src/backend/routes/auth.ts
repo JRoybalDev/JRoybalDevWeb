@@ -7,6 +7,7 @@ import { getCookie, setCookie } from "hono/cookie"; // Assuming client.ts is in 
 import { db } from "../../db/client.ts"; 
 import { users } from "../../db/schema.ts"; // profiles table removed
 import { getEnv } from "../env.ts";
+import { requireHuman } from "./botid.ts";
 
 const app = new Hono();
 
@@ -53,7 +54,7 @@ function verifyPassword(password: string, hash: string) {
   return compareSync(password, hash);
 }
 
-app.post("/register", async (c) => {
+app.post("/register", requireHuman, async (c) => {
   const body = await c.req.json();
   const email = String(body?.email ?? "").trim().toLowerCase();
   const password = String(body?.password ?? "");
@@ -89,7 +90,7 @@ app.post("/register", async (c) => {
   return c.json({ user: { id: saved.id, email: saved.email, createdAt: saved.createdAt } });
 });
 
-app.post("/login", async (c) => {
+app.post("/login", requireHuman, async (c) => {
   const body = await c.req.json();
   const email = String(body?.email ?? "").trim().toLowerCase();
   const password = String(body?.password ?? "");

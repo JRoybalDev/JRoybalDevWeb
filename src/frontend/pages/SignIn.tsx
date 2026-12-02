@@ -4,6 +4,7 @@ import type { FormEvent } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useAuth } from "../providers/AuthProvider";
 import Button from "@frontend/components/Button";
+import { useHumanCheck } from "../hooks/useHumanCheck";
 
 export default function SignIn() {
   const navigate = useNavigate();
@@ -14,6 +15,7 @@ export default function SignIn() {
   const [password, setPassword] = useState("");
   const [message, setMessage] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
+  const human = useHumanCheck();
 
   const apiBase = import.meta.env.DEV ? "http://localhost:3000" : "";
   const from = location.state?.from?.pathname || "/dashboard";
@@ -24,6 +26,7 @@ export default function SignIn() {
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (human !== "human") return;
     setIsLoading(true);
     setMessage(null);
 
@@ -68,6 +71,12 @@ export default function SignIn() {
 
         <div className="card order-slip shadow-xl">
           <form className="form" onSubmit={handleSubmit}>
+            {human === "bot" && (
+              <div className="message danger text-xs">
+                We couldn&apos;t verify that you&apos;re human, so this form is disabled. Please refresh the page or try another browser.
+              </div>
+            )}
+            <fieldset className="contents" disabled={human !== "human"}>
             <div className="flex flex-col gap-2">
               <label className="text-xs font-bold uppercase tracking-widest text-[--muted]">Email Address</label>
               <input
@@ -105,7 +114,7 @@ export default function SignIn() {
             <div className="mt-4 flex flex-col gap-6">
               <Button 
                 mode="primary" 
-                label={isLoading ? "Processing..." : mode === "signin" ? "Pull the Shot" : "Create Tab"} 
+                label={human === "checking" ? "Verifying..." : isLoading ? "Processing..." : mode === "signin" ? "Pull the Shot" : "Create Tab"} 
               />
               
               <div className="w-full h-px bg-[--border]" />
@@ -121,6 +130,7 @@ export default function SignIn() {
                 {mode === "signin" ? "New here? Create an account" : "Already registered? Sign in"}
               </button>
             </div>
+            </fieldset>
           </form>
         </div>
       </motion.div>
